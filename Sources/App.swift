@@ -21,6 +21,7 @@ enum Page: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
+    private static let logo: NSImage? = Bundle.main.url(forResource: "AppIcon", withExtension: "icns").flatMap { NSImage(contentsOf: $0) }
     @StateObject private var device = DeviceController()
     @State private var page: Page = .mapping
     @State private var slot = 1
@@ -67,11 +68,15 @@ struct ContentView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 11) {
-                Image(systemName: "square.grid.2x1.fill")
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 38, height: 38)
-                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 11))
+                if let logo = Self.logo {
+                    Image(nsImage: logo).resizable().interpolation(.high).frame(width: 42, height: 42)
+                } else {
+                    Image(systemName: "square.grid.2x1.fill")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 38, height: 38)
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 11))
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Free2 配置器").font(.headline)
                     Text("按自己的习惯使用").font(.caption).foregroundStyle(.secondary)

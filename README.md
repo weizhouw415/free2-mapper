@@ -1,5 +1,7 @@
 # Free2 配置器
 
+<img src="Assets/AppIcon.png" alt="Free2 配置器图标" width="128">
+
 一个本地运行的 macOS 配置工具，通过 USB 串口配置翰林阅 HanLinYue Free2。项目独立于厂商，**不包含固件升级或刷写功能**。
 
 ## 打开与使用

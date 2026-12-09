@@ -12,5 +12,6 @@ swiftc -O -parse-as-library -target arm64-apple-macos13.0 \
   -framework SwiftUI -framework IOKit \
   -o "$app_path/Contents/MacOS/Free2Mapper"
 cp "$project_dir/Info.plist" "$app_path/Contents/Info.plist"
+cp "$project_dir/Assets/AppIcon.icns" "$app_path/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$app_path" >/dev/null 2>&1
 printf '已生成：%s\n' "$app_path"
