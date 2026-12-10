@@ -20,6 +20,9 @@ final class DeviceController: ObservableObject {
     private let worker = DispatchQueue(label: "free2.serial")
     private var serial: SerialDevice?
     private var connectedPort: DevicePort?
+    private var defaultMappings: [String: Mapping] = [:]
+    private var draftOwner: String?
+    private var savedDrafts: [String: History] = [:]
 
     var hasBank: Bool { Self.normalize(model) == "free22026" }
     var activeBank: String? { hasBank ? bank : nil }
@@ -69,7 +72,7 @@ final class DeviceController: ObservableObject {
                     connected = true
                     busy = false
                     isError = false
-                    notice = "已连接。映射不能从设备读回，下面显示的是本机记录。"
+                    notice = "已连接。无法读取设备配置，页面显示的是草稿或本机记录。"
                 }
             } catch {
                 DispatchQueue.main.async { [self] in
@@ -90,9 +93,6 @@ final class DeviceController: ObservableObject {
             DispatchQueue.main.async { [self] in
                 connected = false
                 connectedPort = nil
-                model = ""
-                firmware = ""
-                battery = ""
                 busy = false
                 notice = "已断开。拔掉 USB 后可使用蓝牙测试映射。"
                 isError = false
@@ -110,8 +110,11 @@ final class DeviceController: ObservableObject {
     func mapping(for slot: Int, gesture: Gesture) -> Mapping {
         let id = mappingKey(slot: slot, gesture: gesture)
         if let mapping = mappings[id] { return mapping }
+        if let mapping = defaultMappings[id] { return mapping }
         var mapping = Mapping()
         mapping.stroke.key = slot == 1 ? "ArrowUp" : "ArrowDown"
+        mapping.steps[0].key = mapping.stroke.key
+        defaultMappings[id] = mapping
         return mapping
     }
 
@@ -174,7 +177,7 @@ final class DeviceController: ObservableObject {
                     onSent()
                     busy = false
                     isError = false
-                    notice = "配置已发送。设备没有写入回执；拔掉 USB，用蓝牙实际测试。"
+                    notice = "配置已发送（设备无写入回执）。USB 可能输出内置按键，请拔线并连接蓝牙验证。"
                 }
             } catch {
                 DispatchQueue.main.async { [self] in
@@ -196,12 +199,30 @@ final class DeviceController: ObservableObject {
     private func storageKey(_ port: DevicePort) -> String { "Free2Mapper.sent.\(port.usbSerial)" }
 
     private func loadHistory(_ port: DevicePort) {
-        let data = UserDefaults.standard.data(forKey: storageKey(port))
+        let target = storageKey(port)
+        let pending = History(
+            mappings: mappings.filter { sentMappings[$0.key] != $0.value },
+            lights: lights.filter { sentLights[$0.key] != $0.value }
+        )
+        if let draftOwner { savedDrafts[draftOwner] = pending }
+        var drafts = savedDrafts[target] ?? (draftOwner == nil ? pending : History(mappings: [:], lights: [:]))
+        // Drafts created before the first connection use the default bank. If
+        // the first device has a physical bank switch, apply them to its chosen bank.
+        if draftOwner == nil, let bank = activeBank {
+            func moveToBank<T>(_ values: [String: T]) -> [String: T] {
+                Dictionary(uniqueKeysWithValues: values.map { key, value in
+                    (key.hasPrefix("default:") ? bank + ":" + key.dropFirst("default:".count) : key, value)
+                })
+            }
+            drafts = History(mappings: moveToBank(drafts.mappings), lights: moveToBank(drafts.lights))
+        }
+        let data = UserDefaults.standard.data(forKey: target)
         let history = data.flatMap { try? JSONDecoder().decode(History.self, from: $0) }
         sentMappings = history?.mappings ?? [:]
         sentLights = history?.lights ?? [:]
-        mappings = sentMappings
-        lights = sentLights
+        mappings = sentMappings.merging(drafts.mappings) { _, draft in draft }
+        lights = sentLights.merging(drafts.lights) { _, draft in draft }
+        draftOwner = target
     }
 
     private func saveHistory() {

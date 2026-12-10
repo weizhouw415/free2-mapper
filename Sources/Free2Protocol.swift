@@ -107,6 +107,7 @@ enum Free2Protocol {
             .init(id: "PageDown", label: "Page Down", code: 34, group: "方向与翻页"),
             .init(id: "Home", label: "Home", code: 36, group: "方向与翻页"),
             .init(id: "End", label: "End", code: 35, group: "方向与翻页"),
+            .init(id: "Insert", label: "Insert", code: 45, group: "方向与翻页"),
             .init(id: " ", label: "空格 Space", code: 32, group: "常用按键"),
             .init(id: "Enter", label: "回车 Return", code: 13, group: "常用按键"),
             .init(id: "Tab", label: "Tab", code: 9, group: "常用按键"),
@@ -133,6 +134,7 @@ enum Free2Protocol {
             .init(id: ",", label: ",", code: 188, group: "符号"),
             .init(id: ".", label: ".", code: 190, group: "符号"),
             .init(id: "/", label: "/", code: 191, group: "符号"),
+            .init(id: "`", label: "`", code: 192, group: "符号"),
             .init(id: "ControlLeft", label: "左 Control", code: 162, group: "修饰键"),
             .init(id: "ControlRight", label: "右 Control", code: 163, group: "修饰键"),
             .init(id: "AltLeft", label: "左 Option", code: 164, group: "修饰键"),
@@ -148,10 +150,22 @@ enum Free2Protocol {
             .init(id: "MediaStop", label: "媒体停止", code: 178, group: "媒体"),
             .init(id: "MediaTrackNext", label: "下一曲", code: 176, group: "媒体"),
         ]
+        for number in 0...9 {
+            keys.append(.init(id: "Numpad\(number)", label: "小键盘 \(number)", code: 96 + number, group: "数字小键盘"))
+        }
+        keys += [
+            .init(id: "NumpadMultiply", label: "小键盘 ×", code: 106, group: "数字小键盘"),
+            .init(id: "NumpadAdd", label: "小键盘 +", code: 107, group: "数字小键盘"),
+            .init(id: "NumpadSubtract", label: "小键盘 −", code: 109, group: "数字小键盘"),
+            .init(id: "NumpadDecimal", label: "小键盘 .", code: 110, group: "数字小键盘"),
+            .init(id: "NumpadDivide", label: "小键盘 ÷", code: 111, group: "数字小键盘"),
+            .init(id: "NumpadEnter", label: "小键盘 Enter", code: 13, group: "数字小键盘"),
+            .init(id: "NumLock", label: "小键盘 Clear / Num Lock", code: 144, group: "数字小键盘"),
+        ]
         return keys
     }()
 
-    static let groups = ["方向与翻页", "常用按键", "字母与数字", "符号", "功能键", "修饰键", "媒体"]
+    static let groups = ["方向与翻页", "常用按键", "字母与数字", "符号", "数字小键盘", "功能键", "修饰键", "媒体"]
     static let presets: [(id: String, name: String)] = [
         ("pageturn_android", "安卓阅读器翻页"), ("keyboard_lr", "键盘左右方向键"),
         ("keyboard_pud", "键盘 Page Up / Down"), ("keyboard_cv", "键盘复制 / 粘贴"),
