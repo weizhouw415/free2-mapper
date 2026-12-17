@@ -50,3 +50,12 @@ open 'build/Free2 配置器.app'
 ```
 
 协议资料参考：[Hanlinyue Configurator](https://github.com/khromov/hanlinyue-free2-configurator) 和 [Hanlinyue macropad CLI](https://github.com/alexander-litvinovich/hanlinyue-macropad-cli)。
+
+## 许可证
+
+本项目采用 MIT 许可证，全文见 [LICENSE](LICENSE)。
+
+协议行为参考了 [Hanlinyue Configurator](https://github.com/khromov/hanlinyue-free2-configurator) 和 [Hanlinyue macropad CLI](https://github.com/alexander-litvinovich/hanlinyue-macropad-cli) 的公开实现（两者均未声明许可证），本仓库的 Swift 代码为独立重写。
+
+本项目与翰林阅（HanLinYue）官方无关，不包含固件，也不提供固件升级或刷写功能。
+
